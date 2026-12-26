@@ -1,0 +1,93 @@
+/* ERA ЖАЛЮЗІ: мобільна версія. Підключається лише на телефонах (атрибут media в index.html). */
+html, body { overflow-x: clip; }
+.section, #contacts, #social, .catalog-top { scroll-margin-top: calc(76px + env(safe-area-inset-top)); }
+
+/* шапка та бургер-меню */
+body .header { height: auto; min-height: 76px; padding: env(safe-area-inset-top) max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left)); }
+.header .logo { height: 75px; gap: 8px; }
+.header .logo img { width: 56px; height: 56px; }
+.header .logo span { font-size: 15px; font-weight: 600; letter-spacing: 1px; color: var(--gold); white-space: nowrap; }
+.header .header-button { display: none; }
+body .header .menu-toggle { display: block; position: relative; flex-shrink: 0; width: 48px; height: 48px; font-size: 0;
+  background: linear-gradient(#f2ead8, #f2ead8) center / 20px 2px no-repeat rgba(255,255,255,.07); transition: background-size .2s, transform .2s; }
+body .header .menu-toggle::before, body .header .menu-toggle::after { content: ""; position: absolute; left: 13px; top: 22px; width: 20px; height: 2px; background: #f2ead8; transition: transform .3s; }
+.menu-toggle::before { transform: translateY(-7px); }
+.menu-toggle::after { transform: translateY(7px); }
+body .header:has(.navigation.active) .menu-toggle { background-size: 0 2px; }
+.header:has(.navigation.active) .menu-toggle::before { transform: rotate(45deg); }
+.header:has(.navigation.active) .menu-toggle::after { transform: rotate(-45deg); }
+body .header .navigation { display: flex; flex-direction: column; gap: 10px; position: absolute; top: 100%; left: 0; width: 100%;
+  max-height: calc(100dvh - 76px); overflow-y: auto; padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+  border-bottom: 1px solid var(--border); box-shadow: 0 20px 30px rgba(0,0,0,.45);
+  opacity: 0; visibility: hidden; transform: translateY(-12px); transition: opacity .25s, transform .25s, visibility .25s; }
+body .header .navigation.active { opacity: 1; visibility: visible; transform: none; }
+body .header .navigation a { font-size: 15px; text-align: center; padding: 14px; flex-shrink: 0; }
+
+/* головна */
+.hero.hero--3d { display: block; min-height: 0; padding: 56px 20px 60px; text-align: center; }
+.hero3d { display: none; }
+.hero--3d .hero-content { max-width: 560px; margin: 0 auto; }
+.hero h1 { font-size: clamp(30px, 10vw, 43px); }
+.hero--3d .hero-content p { margin-inline: auto; }
+.section { padding: 64px 18px; }
+.product-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.social-links { flex-direction: column; }
+.social-links a { text-align: center; }
+.contact-form input, .contact-form select, .contact-form textarea { width: 100%; min-width: 0; font-size: 16px; }
+
+/* каталог: спочатку товари, потім категорії */
+.catalog-header { padding: 32px 18px 40px; }
+.catalog-header h1 { font-size: clamp(28px, 8.5vw, 34px); }
+.catalog-search input { font-size: 16px; }
+.catalog-content { display: flex; flex-direction: column; padding: 36px 16px 56px; }
+.catalog-top { flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: 24px; }
+.catalog-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.category-filters { order: 2; flex-direction: column; flex-wrap: nowrap; gap: 10px; margin: 36px 0 0; }
+.category-filters .filter-button { width: 100%; min-height: 48px; font-size: 13px; }
+.catalog-card-image { height: clamp(220px, 70vw, 320px); }
+
+/* сторінка товару */
+.detail-container { padding: 24px 16px 56px; }
+.v3d-title { display: none; }
+.v3d { margin-bottom: 28px; }
+.v3d-stage { height: clamp(300px, 55svh, 460px); min-height: 0; }
+.v3d-controls { gap: 12px; }
+.v3d-controls button { flex: 1 1 40%; min-height: 48px; font-size: 14px; }
+.v3d-controls label { flex: 1 0 100%; margin-top: 12px; font-size: 13px; }
+.v3d-controls input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: transparent; }
+.v3d-controls input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: #4a3f25; }
+.v3d-controls input::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -12px; border-radius: 50%; border: 3px solid #0a0908; background: #c9a85c; box-shadow: 0 0 0 1px #c9a85c; }
+.v3d-controls input::-moz-range-track { height: 6px; border-radius: 3px; background: #4a3f25; }
+.v3d-controls input::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; border: 3px solid #0a0908; background: #c9a85c; }
+.detail-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.main-gallery-image { height: clamp(260px, 85vw, 380px); }
+.detail-info { display: flex; flex-direction: column; padding-top: 0; }
+/* кольори піднімаємо над назвою та описом */
+.detail-info h3:nth-of-type(3), .detail-colors, .selected-color { order: -1; }
+.detail-info h3:nth-of-type(3) { margin-top: 0; }
+.selected-color { margin-bottom: 32px; }
+.color-option { min-height: 44px; font-size: 12px; }
+.detail-info h1 { font-size: 28px; }
+.detail-order .gold-button, .detail-order-bottom { width: 100%; min-height: 52px; }
+.detail-extra { padding: 24px 18px; margin-top: 36px; }
+.back-catalog, .back-home { margin-bottom: 24px; min-height: 44px; }
+
+/* про нас: послуги по дві в ряд */
+.about-page-header { padding: 40px 18px; }
+.about-page-content { padding: 36px 16px 0; }
+.about-intro-card, .about-page-info { padding: 24px 20px; }
+.about-page-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.about-page-card { padding: 18px 12px; min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+.about-page-card > span { right: 14px; top: 16px; }
+.about-page-icon { width: 38px; height: 38px; margin-bottom: 14px; font-size: 19px; }
+.about-page-card h3 { font-size: clamp(13px, 3.8vw, 16px); }
+.about-page-card p { font-size: 12px; line-height: 1.7; }
+.about-page-info { grid-template-columns: minmax(0, 1fr); }
+.about-page-address { border-left: 0; border-top: 1px solid #ffffff25; padding: 20px 0 0; }
+
+/* футер: як на комп'ютері, в один рядок */
+.footer { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; text-align: center;
+  padding: 20px max(14px, env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+.footer .logo { height: auto; gap: 6px; text-align: left; }
+.footer .logo img { width: 48px; height: 48px; }
+.footer p { font-size: 9px; line-height: 1.7; }

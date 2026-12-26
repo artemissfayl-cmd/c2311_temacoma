@@ -15,6 +15,18 @@ class Database:
 
         cursor = self.connection.cursor()
 
+        def count_by_rating(self):
+            cursor = self.connection.cursor()
+
+            cursor.execute(
+                """
+                SELECT rating, COUNT(*)
+                FROM books
+                GROUP BY rating
+                ORDER BY rating
+                           """
+            )
+
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS statistics (
                 id INTEGER PRIMARY KEY,
