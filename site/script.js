@@ -1123,6 +1123,33 @@ document.addEventListener('DOMContentLoaded', () => {
     orderProduct.appendChild(otherOption);
 
 
+    const contactConfig = window.ERA_CONTACT;
+    const contactInput = document.getElementById('orderContact');
+    const formStatus = document.getElementById('formStatus');
+    const submitButton = contactForm.querySelector('button[type="submit"]');
+    const submitLabel = submitButton.textContent.trim();
+    const pageOpenedAt = Date.now();
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    let lastSentAt = 0;
+    let isSending = false;
+
+    // реєструється раніше за підсвічування полів, щоб воно бачило результат перевірки
+    contactInput.addEventListener('input', () => {
+
+        const value = contactInput.value.trim();
+        const digits = value.replace(/\D/g, '');
+        const isPhone = /^\+?[\d\s()-]+$/.test(value) &&
+            digits.length >= 9 && digits.length <= 15;
+
+        contactInput.setCustomValidity(
+            !value || isPhone || emailPattern.test(value)
+                ? ''
+                : 'Вкажіть номер телефону (від 9 цифр) або email.'
+        );
+
+    });
+
+
     const inputs = contactForm.querySelectorAll(
         'input:not([type="hidden"]), select, textarea'
     );
@@ -1147,23 +1174,157 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
 
-    contactForm.addEventListener('submit', event => {
+    function showStatus(type, text, mailtoLink) {
 
-        if (!contactForm.checkValidity()) {
+        formStatus.hidden = false;
+        formStatus.className = `form-status ${type}`;
+        formStatus.textContent = text;
 
-            event.preventDefault();
-            contactForm.reportValidity();
-
-            return;
-
+        if (mailtoLink) {
+            const link = document.createElement('a');
+            link.href = mailtoLink;
+            link.textContent = `Написати на ${contactConfig.email}`;
+            formStatus.append(link);
         }
 
-        const submitButton = contactForm.querySelector(
-            'button[type="submit"]'
-        );
+    }
 
+
+    function buildMailto(values) {
+
+        const body =
+            `Ім'я: ${values.name}\nКонтакт: ${values.contact}\n` +
+            `Товар: ${values.product}\n\n${values.message}`;
+
+        return `mailto:${contactConfig.email}` +
+            `?subject=${encodeURIComponent(contactConfig.subject)}` +
+            `&body=${encodeURIComponent(body)}`;
+
+    }
+
+
+    function clearContactForm() {
+
+        contactForm.reset();
+        contactInput.setCustomValidity('');
+        inputs.forEach(input => input.classList.remove('valid', 'invalid'));
+
+    }
+
+
+    contactForm.addEventListener('input', () => {
+
+        if (!isSending) submitButton.textContent = submitLabel;
+
+    });
+
+
+    contactForm.addEventListener('submit', async event => {
+
+        event.preventDefault();
+
+        if (isSending) return;
+
+        const field = name => contactForm.elements[name].value.trim();
+        const values = {
+            name: field('name'),
+            contact: field('contact'),
+            product: field('product'),
+            message: field('message')
+        };
+
+        // пробіли замість тексту не вважаються заповненим полем
+        ['name', 'contact'].forEach(name => {
+            contactForm.elements[name].value = values[name];
+        });
+        contactInput.dispatchEvent(new Event('input', { bubbles: true }));
+
+        if (!contactForm.checkValidity()) {
+            contactForm.reportValidity();
+            return;
+        }
+
+        // приховане поле заповнюють лише боти
+        if (field('_honey')) {
+            clearContactForm();
+            showStatus('success', 'Дякуємо! Повідомлення надіслано.');
+            return;
+        }
+
+        if (Date.now() - pageOpenedAt < 3000 || Date.now() - lastSentAt < 30000) {
+            showStatus('error', 'Зачекайте кілька секунд і спробуйте ще раз.');
+            return;
+        }
+
+        const payload = {
+            "Ім'я": values.name,
+            'Контакт': values.contact,
+            'Товар': values.product,
+            'Повідомлення': values.message || '—',
+            _subject: contactConfig.subject,
+            _template: 'table',
+            _honey: ''
+        };
+
+        if (emailPattern.test(values.contact)) {
+            payload.email = values.contact;
+        }
+
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), contactConfig.timeoutMs);
+
+        isSending = true;
         submitButton.disabled = true;
         submitButton.textContent = 'Надсилання...';
+        formStatus.hidden = true;
+
+        try {
+
+            const response = await fetch(contactConfig.endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(payload),
+                signal: controller.signal
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || String(result.success) !== 'true') {
+                throw new Error(result.message || `HTTP ${response.status}`);
+            }
+
+            lastSentAt = Date.now();
+            clearContactForm();
+            submitButton.textContent = submitLabel;
+            showStatus('success', "Дякуємо! Повідомлення надіслано, ми зв'яжемося з вами.");
+
+        } catch (error) {
+
+            console.error('Форма контактів:', error);
+            submitButton.textContent = 'Повторити відправку';
+
+            let text = 'Не вдалося надіслати повідомлення. Спробуйте ще раз або напишіть нам. ';
+
+            if (error.name === 'AbortError') {
+                text = 'Сервер не відповів вчасно, тому невідомо, чи дійшло повідомлення. ';
+            } else if (error instanceof TypeError) {
+                text = "Помилка мережі. Перевірте з'єднання та повторіть. ";
+            } else if (/activat/i.test(error.message)) {
+                text = 'Прийом заявок ще не активовано. Напишіть нам напряму. ';
+            }
+
+            showStatus('error', text, buildMailto(values));
+
+        } finally {
+
+            clearTimeout(timer);
+            isSending = false;
+            submitButton.disabled = false;
+
+        }
 
     });
 

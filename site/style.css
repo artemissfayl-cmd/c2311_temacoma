@@ -408,6 +408,20 @@ button {
     display: none !important;
 }
 
+.form-status {
+    padding: 14px 17px;
+    border: 1px solid;
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.form-status[hidden] { display: none; }
+.form-status.success { border-color: #9ab58b; }
+.form-status.error { border-color: #c77c70; }
+.form-status a { display: block; margin-top: 6px; color: var(--gold); text-decoration: underline; }
+
 
 
 .catalog-page {

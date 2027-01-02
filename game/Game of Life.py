@@ -10,7 +10,7 @@ class GameOfLife:
         self,
         root: tk.Tk,
         rows: int = 100,
-        cols: int = 170,
+        cols: int = 100,
         cell_size: int = 12,
         history_limit: int = 20,
     ):
